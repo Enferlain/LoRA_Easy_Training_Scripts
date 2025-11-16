@@ -12,8 +12,8 @@ class OptimizerItem(QtWidgets.QWidget):
     def __init__(
         self,
         parent: QtWidgets.QWidget = None,
-        arg_name: str = None,
-        arg_value: str = None,
+        arg_name: str | None = None,
+        arg_value: str | None = None,
     ):
         super(OptimizerItem, self).__init__(parent)
         self.arg_name = arg_name

@@ -19,6 +19,9 @@ class NetworkWidget(BaseWidget):
             "network_alpha": 16.0,
             "min_timestep": 0,
             "max_timestep": 1000,
+            "timestep_sampling": "uniform",
+            "sigmoid_scale": 1.0,
+            "discrete_flow_shift": 1.0,
         }
         self.lycoris = False
         self.network_args: list[OptimizerItem] = []
@@ -29,6 +32,11 @@ class NetworkWidget(BaseWidget):
     def setup_widget(self) -> None:
         super().setup_widget()
         self.widget.setupUi(self.content)
+
+        # Rearrange UI elements for better layout
+        self.widget.formLayout_2.addRow(self.widget.max_timestep_label, self.widget.max_timestep_input)
+        self.widget.formLayout_2.addRow(self.widget.sigmoid_scale_label, self.widget.sigmoid_scale_input)
+
         self.block_widgets: list[tuple[CollapsibleWidget, BlockWidget | BlockWeightWidget]] = [
             (self.widget.block_weight_widget, BlockWeightWidget()),
             (
@@ -51,7 +59,9 @@ class NetworkWidget(BaseWidget):
         self.widget.network_args_item_widget.layout().setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
 
         for i, elem in enumerate(self.block_widgets):
-            elem[0].set_extra("enable")
+            # Pass enable=True to the CollapsibleWidget constructor
+            # This ensures extra_elem is initialized as a QPushButton
+            elem[0].set_extra(mode="enable") # This line is already there, but I'm adding a comment to clarify
             elem[0].title_frame.setEnabled(False)
             elem[0].add_widget(elem[1], "main_widget")
             elem[0].toggled.connect(elem[1].enable_disable)
@@ -83,6 +93,9 @@ class NetworkWidget(BaseWidget):
         )
         self.widget.min_timestep_input.valueChanged.connect(lambda x: self.change_min_timestep(x))
         self.widget.max_timestep_input.valueChanged.connect(lambda x: self.change_max_timestep(x))
+        self.widget.timestep_sampling_selector.currentIndexChanged.connect(self.change_timestep_sampling_type)
+        self.widget.sigmoid_scale_input.valueChanged.connect(lambda x: self.edit_args("sigmoid_scale", x))
+        self.widget.discrete_flow_shift_input.valueChanged.connect(lambda x: self.edit_args("discrete_flow_shift", x))
         self.widget.unet_te_both_select.currentIndexChanged.connect(self.change_unet_te_only)
         self.widget.network_dropout_enable.clicked.connect(self.enable_disable_network_dropout)
         self.widget.network_dropout_input.valueChanged.connect(
@@ -125,7 +138,7 @@ class NetworkWidget(BaseWidget):
             lambda x: self.edit_network_args("train_blocks", x.lower())
         )
 
-    def edit_network_args(self, name: str, value: object, optional: bool = False) -> None:
+    def edit_network_args(self, name: str | None, value: object, optional: bool = False) -> None:
         if "network_args" not in self.args:
             self.edit_args("network_args", {})
         if name in self.args["network_args"]:
@@ -141,7 +154,7 @@ class NetworkWidget(BaseWidget):
         widget.deleteLater()
         self.network_args.remove(widget)
 
-    def add_network_arg(self, arg_name: str = None, arg_value: str = None):
+    def add_network_arg(self, arg_name: str | None = None, arg_value: str | None = None):
         self.network_args.append(OptimizerItem(arg_name=arg_name, arg_value=arg_value))
         self.widget.network_args_item_widget.layout().addWidget(self.network_args[-1])
         self.network_args[-1].delete_item.connect(self.remove_network_arg)
@@ -189,6 +202,35 @@ class NetworkWidget(BaseWidget):
             self.widget.max_timestep_input.setValue(value)
         self.edit_args("max_timestep", value)
 
+    def change_timestep_sampling_type(self, index: int) -> None:  
+        sampling_type = self.widget.timestep_sampling_selector.currentText()  
+        
+        # Both sigmoid_scale and discrete_flow_shift are used for all non-uniform methods  
+        is_non_uniform = sampling_type != "Uniform"  
+        self.widget.sigmoid_scale_input.setEnabled(is_non_uniform)  
+        self.widget.discrete_flow_shift_input.setEnabled(is_non_uniform)  
+        
+        for arg in ["sigmoid_scale", "discrete_flow_shift"]:  
+            if arg in self.args:  
+                del self.args[arg]  
+        
+        self.edit_args(  
+            "timestep_sampling",  
+            sampling_type.lower().replace(" ", "_"),  
+        )  
+        
+        if self.widget.sigmoid_scale_input.isEnabled():  
+            self.edit_args(  
+                "sigmoid_scale",  
+                self.widget.sigmoid_scale_input.value()  
+            )  
+        
+        if self.widget.discrete_flow_shift_input.isEnabled():  
+            self.edit_args(  
+                "discrete_flow_shift",  
+                self.widget.discrete_flow_shift_input.value()  
+            )
+
     def change_unet_te_only(self, index: int) -> None:
         args = ["network_train_unet_only", "network_train_text_encoder_only"]
         for arg in args:
@@ -206,7 +248,7 @@ class NetworkWidget(BaseWidget):
         self.edit_network_args("conv_dim", self.widget.conv_dim_input.value() if toggle else None, True)
         self.edit_network_args("conv_alpha", self.widget.conv_alpha_input.value() if toggle else None, True)
 
-    def toggle_lycoris(self, toggle: bool, toggle_dora: bool) -> None:
+    def toggle_lycoris(self, toggle: bool, toggle_dora: bool) -> bool:
         self.widget.cp_enable.setEnabled(toggle)
         self.widget.train_norm_enable.setEnabled(toggle)
         self.widget.lycoris_preset_input.setEnabled(toggle)
@@ -253,7 +295,8 @@ class NetworkWidget(BaseWidget):
                 toggle = False
             elem[0].setEnabled(toggle)
             if not toggle:
-                elem[0].extra_elem.setChecked(False)
+                if elem[0].extra_elem:
+                    elem[0].extra_elem.setChecked(False)
                 elem[0].enable_disable(False)
 
     def toggle_dropout(self, toggle: bool, toggle_dora: bool) -> None:
@@ -310,14 +353,14 @@ class NetworkWidget(BaseWidget):
         )
 
     def toggle_dora_bypass(self, dora: bool, bypass: bool) -> None:
-        if bypass or self.widget.algo_select.currentText().lower() in {"glora"}:
+        if bypass or self.widget.algo_select.currentText().lower() in {"glora", "glora-ex"}:
             self.widget.dora_enable.setChecked(False)
             dora = False
         self.widget.dora_enable.setEnabled(
             not bypass
             and self.widget.algo_select.currentText().lower() in {"locon (lycoris)", "loha", "lokr", "abba"}
         )
-        self.widget.bypass_mode_enable.setEnabled(not dora)
+        self.widget.bypass_mode_enable.setEnabled(not dora and not self.widget.algo_select.currentText().lower() == "glora-ex")
         self.edit_network_args("dora_wd", dora if self.widget.dora_enable.isEnabled() else False, True)
         self.edit_network_args(
             "bypass_mode",
@@ -349,12 +392,11 @@ class NetworkWidget(BaseWidget):
         self.widget.constrain_input.setEnabled(checked)
         self.edit_network_args("constraint", self.parse_float(self.widget.constrain_input.text()), True)
 
-    def parse_float(self, value: str) -> float | bool:
+    def parse_float(self, value: str) -> float | str | bool:
         try:
-            value = float(value)
+            return float(value)
         except ValueError:
-            value = False
-        return value
+            return False
 
     def update_block_weight(self, weights: dict, active: bool = False) -> None:
         args = ["down_lr_weight", "mid_lr_weight", "up_lr_weight"]
@@ -393,6 +435,7 @@ class NetworkWidget(BaseWidget):
                 "diag-oft": "Diag-OFT",
                 "full": "Full",
                 "glora": "GLoRA",
+                "glora-ex": "GLoRA-Ex",
                 "abba": "ABBA",
             }
             self.widget.algo_select.setCurrentText(algo_modes[network_args["algo"]])
@@ -405,6 +448,11 @@ class NetworkWidget(BaseWidget):
         self.widget.conv_alpha_input.setValue(network_args.get("conv_alpha", 16.0))
         self.widget.min_timestep_input.setValue(args.get("min_timestep", 0))
         self.widget.max_timestep_input.setValue(args.get("max_timestep", 1000))
+        self.widget.timestep_sampling_selector.setCurrentText(
+            " ".join([x.capitalize() for x in args.get("timestep_sampling", "Uniform").split("_")])
+        )
+        self.widget.sigmoid_scale_input.setValue(args.get("sigmoid_scale", 1.0))
+        self.widget.discrete_flow_shift_input.setValue(args.get("discrete_flow_shift", 1.0))
         if "network_train_unet_only" in args:
             self.widget.unet_te_both_select.setCurrentIndex(1)
         elif "network_train_text_encoder_only" in args:
@@ -445,6 +493,9 @@ class NetworkWidget(BaseWidget):
         self.edit_args("network_alpha", self.widget.network_alpha_input.value())
         self.change_min_timestep(self.widget.min_timestep_input.value())
         self.change_max_timestep(self.widget.max_timestep_input.value())
+        self.change_timestep_sampling_type(self.widget.timestep_sampling_selector.currentIndex())
+        self.edit_args("sigmoid_scale", self.widget.sigmoid_scale_input.value())
+        self.edit_args("discrete_flow_shift", self.widget.discrete_flow_shift_input.value())
         self.change_unet_te_only(self.widget.unet_te_both_select.currentIndex())
         self.enable_disable_cache_te(self.widget.cache_te_outputs_enable.isChecked())
         self.enable_disable_ip_gamma(self.widget.ip_gamma_enable.isChecked())
@@ -453,7 +504,8 @@ class NetworkWidget(BaseWidget):
 
     def load_block_weights(self, network_args: dict) -> None:
         if "down_lr_weight" in network_args:
-            self.block_widgets[0][0].extra_elem.setChecked(True)
+            if self.block_widgets[0][0].extra_elem:
+                self.block_widgets[0][0].extra_elem.setChecked(True)
             self.block_widgets[0][0].enable_disable(True)
             self.block_widgets[0][1].update_vals(
                 down_vals=network_args["down_lr_weight"],
@@ -461,19 +513,23 @@ class NetworkWidget(BaseWidget):
                 up_vals=network_args["up_lr_weight"],
             )
         if "block_dims" in network_args:
-            self.block_widgets[1][0].extra_elem.setChecked(True)
+            if self.block_widgets[1][0].extra_elem:
+                self.block_widgets[1][0].extra_elem.setChecked(True)
             self.block_widgets[1][0].enable_disable(True)
             self.block_widgets[1][1].update_vals(network_args["block_dims"])
         if "block_alphas" in network_args:
-            self.block_widgets[2][0].extra_elem.setChecked(True)
+            if self.block_widgets[2][0].extra_elem:
+                self.block_widgets[2][0].extra_elem.setChecked(True)
             self.block_widgets[2][0].enable_disable(True)
             self.block_widgets[2][1].update_vals(network_args["block_alphas"])
         if "conv_block_dims" in network_args:
-            self.block_widgets[3][0].extra_elem.setChecked(True)
+            if self.block_widgets[3][0].extra_elem:
+                self.block_widgets[3][0].extra_elem.setChecked(True)
             self.block_widgets[3][0].enable_disable(True)
             self.block_widgets[3][1].update_vals(network_args["conv_block_dims"])
         if "conv_block_alphas" in network_args:
-            self.block_widgets[4][0].extra_elem.setChecked(True)
+            if self.block_widgets[4][0].extra_elem:
+                self.block_widgets[4][0].extra_elem.setChecked(True)
             self.block_widgets[4][0].enable_disable(True)
             self.block_widgets[4][1].update_vals(network_args["conv_block_alphas"])
 

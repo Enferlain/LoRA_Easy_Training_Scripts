@@ -591,16 +591,6 @@
          </widget>
         </item>
         <item>
-         <widget class="QCheckBox" name="vae_reflection_enable">
-          <property name="toolTip">
-           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Uses the reflect padding mode in the conv layers of the VAE&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-          </property>
-          <property name="text">
-           <string>VAE Reflection</string>
-          </property>
-         </widget>
-        </item>
-        <item>
          <widget class="QCheckBox" name="high_vram_enable">
           <property name="text">
            <string>High VRAM</string>
@@ -642,6 +632,46 @@
          </widget>
         </item>
        </layout>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="vae_conv2d_padding_mode_label">
+        <property name="toolTip">
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Sets the padding mode for Conv2d layers in the VAE. Options: 'zeros', 'reflect', 'replicate', 'circular'. Default is 'zeros'.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        </property>
+        <property name="text">
+         <string>VAE Conv2d Padding Mode</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="ComboBox" name="vae_conv2d_padding_mode_selector">
+        <property name="focusPolicy">
+         <enum>Qt::StrongFocus</enum>
+        </property>
+        <property name="toolTip">
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Sets the padding mode for Conv2d layers in the VAE. Options: 'zeros', 'reflect', 'replicate', 'circular'. Default is 'zeros'.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        </property>
+        <item>
+         <property name="text">
+          <string>zeros</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>reflect</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>replicate</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>circular</string>
+         </property>
+        </item>
+       </widget>
       </item>
      </layout>
     </widget>

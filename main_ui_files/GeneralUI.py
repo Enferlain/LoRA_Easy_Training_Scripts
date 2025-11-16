@@ -71,7 +71,6 @@ class GeneralWidget(BaseWidget):
         self.widget.sdxl_enable.clicked.connect(lambda x: self.change_model_type(False, x))
         self.widget.no_half_vae_enable.clicked.connect(lambda x: self.edit_args("no_half_vae", x, True))
         self.widget.low_ram_enable.clicked.connect(lambda x: self.edit_args("lowram", x, True))
-        self.widget.vae_reflection_enable.clicked.connect(lambda x: self.edit_args("vae_reflection", x, True))
         self.widget.high_vram_enable.clicked.connect(lambda x: self.edit_args("highvram", x, True))
         self.widget.v_param_enable.clicked.connect(self.enable_disable_v_param)
         self.widget.v_pred_enable.clicked.connect(
@@ -127,6 +126,9 @@ class GeneralWidget(BaseWidget):
         self.widget.comment_enable.clicked.connect(self.enable_disable_comment)
         self.widget.comment_input.textChanged.connect(
             lambda: self.edit_args("training_comment", self.widget.comment_input.toPlainText(), True)
+        )
+        self.widget.vae_conv2d_padding_mode_selector.currentTextChanged.connect(
+            lambda x: self.edit_args("vae_conv2d_padding_mode", x, optional=True)
         )
 
     def check_validity(self, elem: DragDropLineEdit) -> None:
@@ -276,7 +278,6 @@ class GeneralWidget(BaseWidget):
         self.widget.sdxl_enable.setChecked(args.get("sdxl", False))
         self.widget.no_half_vae_enable.setChecked(args.get("no_half_vae", False))
         self.widget.low_ram_enable.setChecked(args.get("lowram", False))
-        self.widget.vae_reflection_enable.setChecked(args.get("vae_reflection", False))
         self.widget.high_vram_enable.setChecked(args.get("highvram", False))
         self.widget.v_param_enable.setChecked(args.get("v_parameterization", False))
         self.widget.v_pred_enable.setChecked(args.get("scale_v_pred_loss_like_noise_pred", False))
@@ -304,6 +305,7 @@ class GeneralWidget(BaseWidget):
         self.widget.keep_tokens_seperator_input.setText(args.get("keep_tokens_separator", ""))
         self.widget.comment_enable.setChecked(bool(args.get("training_comment", False)))
         self.widget.comment_input.setText(args.get("training_comment", ""))
+        self.widget.vae_conv2d_padding_mode_selector.setCurrentText(args.get("vae_conv2d_padding_mode", "zeros"))
 
         # update args to match
         self.edit_args(
@@ -318,7 +320,6 @@ class GeneralWidget(BaseWidget):
         self.change_model_type(self.widget.v2_enable.isChecked(), self.widget.sdxl_enable.isChecked())
         self.edit_args("no_half_vae", self.widget.no_half_vae_enable.isChecked(), True)
         self.edit_args("lowram", self.widget.low_ram_enable.isChecked(), True)
-        self.edit_args("vae_reflection", self.widget.vae_reflection_enable.isChecked(), True)
         self.edit_args("highvram", self.widget.high_vram_enable.isChecked(), True)
         self.enable_disable_v_param(self.widget.v_param_enable.isChecked())
         # Update args for the new debiased estimation loss checkbox
@@ -344,6 +345,11 @@ class GeneralWidget(BaseWidget):
         self.enable_disable_cache_latents(self.widget.cache_latents_enable.isChecked())
         self.enable_disable_keep_tokens_sep(self.widget.keep_tokens_seperator_enable.isChecked())
         self.enable_disable_comment(self.widget.comment_enable.isChecked())
+        self.edit_args(
+            "vae_conv2d_padding_mode",
+            self.widget.vae_conv2d_padding_mode_selector.currentText(),
+            optional=True,
+        )
         return True
 
     def load_dataset_args(self, dataset_args: dict) -> bool:

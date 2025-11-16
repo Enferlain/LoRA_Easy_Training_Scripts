@@ -172,19 +172,6 @@ class Ui_network_ui(object):
 
         self.formLayout_2.setWidget(1, QFormLayout.FieldRole, self.conv_alpha_input)
 
-        self.max_timestep_label = QLabel(self.main_tab)
-        self.max_timestep_label.setObjectName(u"max_timestep_label")
-
-        self.formLayout_2.setWidget(2, QFormLayout.LabelRole, self.max_timestep_label)
-
-        self.max_timestep_input = SpinBox(self.main_tab)
-        self.max_timestep_input.setObjectName(u"max_timestep_input")
-        self.max_timestep_input.setEnabled(True)
-        self.max_timestep_input.setMinimum(1)
-        self.max_timestep_input.setMaximum(1000)
-        self.max_timestep_input.setValue(1000)
-
-        self.formLayout_2.setWidget(2, QFormLayout.FieldRole, self.max_timestep_input)
 
 
         self.gridLayout.addLayout(self.formLayout_2, 2, 1, 1, 1)
@@ -348,6 +335,62 @@ class Ui_network_ui(object):
 
         self.formLayout.setWidget(2, QFormLayout.FieldRole, self.min_timestep_input)
 
+        self.max_timestep_label = QLabel(self.main_tab)
+        self.max_timestep_label.setObjectName(u"max_timestep_label")
+
+        self.formLayout.setWidget(3, QFormLayout.LabelRole, self.max_timestep_label)
+
+        self.max_timestep_input = SpinBox(self.main_tab)
+        self.max_timestep_input.setObjectName(u"max_timestep_input")
+        self.max_timestep_input.setEnabled(True)
+        self.max_timestep_input.setMinimum(1)
+        self.max_timestep_input.setMaximum(1000)
+        self.max_timestep_input.setValue(1000)
+
+        self.formLayout.setWidget(3, QFormLayout.FieldRole, self.max_timestep_input)
+
+        self.timestep_sampling_label = QLabel(self.main_tab)
+        self.timestep_sampling_label.setObjectName(u"timestep_sampling_label")
+        self.formLayout.setWidget(4, QFormLayout.LabelRole, self.timestep_sampling_label)
+
+        self.timestep_sampling_selector = ComboBox(self.main_tab)
+        self.timestep_sampling_selector.addItem("")
+        self.timestep_sampling_selector.addItem("")
+        self.timestep_sampling_selector.addItem("")
+        self.timestep_sampling_selector.addItem("")
+        self.timestep_sampling_selector.addItem("")
+        self.timestep_sampling_selector.addItem("")
+        self.timestep_sampling_selector.addItem("")
+        self.timestep_sampling_selector.addItem("")
+        self.timestep_sampling_selector.addItem("")
+        self.timestep_sampling_selector.addItem("")
+        self.timestep_sampling_selector.setObjectName(u"timestep_sampling_selector")
+        self.formLayout.setWidget(4, QFormLayout.FieldRole, self.timestep_sampling_selector)
+
+        self.sigmoid_scale_label = QLabel(self.main_tab)
+        self.sigmoid_scale_label.setObjectName(u"sigmoid_scale_label")
+        self.formLayout.setWidget(5, QFormLayout.LabelRole, self.sigmoid_scale_label)
+
+        self.sigmoid_scale_input = DoubleSpinBox(self.main_tab)
+        self.sigmoid_scale_input.setObjectName(u"sigmoid_scale_input")
+        self.sigmoid_scale_input.setEnabled(False)
+        self.sigmoid_scale_input.setFocusPolicy(Qt.StrongFocus)
+        self.sigmoid_scale_input.setSingleStep(0.010000000000000)
+        self.sigmoid_scale_input.setValue(1.000000000000000)
+        self.formLayout.setWidget(5, QFormLayout.FieldRole, self.sigmoid_scale_input)
+
+        self.discrete_flow_shift_label = QLabel(self.main_tab)
+        self.discrete_flow_shift_label.setObjectName(u"discrete_flow_shift_label")
+        self.formLayout.setWidget(6, QFormLayout.LabelRole, self.discrete_flow_shift_label)
+
+        self.discrete_flow_shift_input = DoubleSpinBox(self.main_tab)
+        self.discrete_flow_shift_input.setObjectName(u"discrete_flow_shift_input")
+        self.discrete_flow_shift_input.setEnabled(False)
+        self.discrete_flow_shift_input.setFocusPolicy(Qt.StrongFocus)
+        self.discrete_flow_shift_input.setSingleStep(0.010000000000000)
+        self.discrete_flow_shift_input.setValue(1.000000000000000)
+        self.formLayout.setWidget(6, QFormLayout.FieldRole, self.discrete_flow_shift_input)
+
 
         self.gridLayout.addLayout(self.formLayout, 2, 0, 1, 1)
 
@@ -369,6 +412,7 @@ class Ui_network_ui(object):
         self.algo_select.addItem("Diag-OFT")
         self.algo_select.addItem("Full")
         self.algo_select.addItem("GLoRA")
+        self.algo_select.addItem("GLoRA-Ex")
         self.algo_select.addItem("ABBA")
         self.algo_select.setObjectName(u"algo_select")
         self.algo_select.setFocusPolicy(Qt.StrongFocus)
@@ -526,6 +570,19 @@ class Ui_network_ui(object):
 #if QT_CONFIG(tooltip)
         self.max_timestep_input.setToolTip(QCoreApplication.translate("network_ui", u"<html><head/><body><p>Max Timestep represents the lowest timestep to train on. Typically you want to keep this value at 1000, the highest possible timestep. The Max timestep cannot be lower than the Min Timestep</p></body></html>", None))
 #endif // QT_CONFIG(tooltip)
+        self.timestep_sampling_label.setText(QCoreApplication.translate("network_ui", u"Timestep Sampling", None))
+        self.timestep_sampling_selector.setItemText(0, QCoreApplication.translate("network_ui", u"Sigmoid", None))
+        self.timestep_sampling_selector.setItemText(1, QCoreApplication.translate("network_ui", u"Sigma", None))
+        self.timestep_sampling_selector.setItemText(2, QCoreApplication.translate("network_ui", u"Uniform", None))
+        self.timestep_sampling_selector.setItemText(3, QCoreApplication.translate("network_ui", u"Shift", None))
+        self.timestep_sampling_selector.setItemText(4, QCoreApplication.translate("network_ui", u"Flux Shift", None))
+        self.timestep_sampling_selector.setItemText(5, QCoreApplication.translate("network_ui", u"Mix Adaptive", None))
+        self.timestep_sampling_selector.setItemText(6, QCoreApplication.translate("network_ui", u"Log Snr Uniform", None))
+        self.timestep_sampling_selector.setItemText(7, QCoreApplication.translate("network_ui", u"Tempered Adaptive", None))
+        self.timestep_sampling_selector.setItemText(8, QCoreApplication.translate("network_ui", u"Gaussian Mid SNR", None))
+        self.timestep_sampling_selector.setItemText(9, QCoreApplication.translate("network_ui", u"SNR Windowed", None))
+        self.sigmoid_scale_label.setText(QCoreApplication.translate("network_ui", u"Sigmoid Scale", None))
+        self.discrete_flow_shift_label.setText(QCoreApplication.translate("network_ui", u"Discrete Flow Shift", None))
 #if QT_CONFIG(tooltip)
         self.unet_te_both_label.setToolTip(QCoreApplication.translate("network_ui", u"<html><head/><body><p>Train on selects if you want to train Both the Text Encoder and the Unet, only the Text Encoder, or only the Unet.</p></body></html>", None))
 #endif // QT_CONFIG(tooltip)

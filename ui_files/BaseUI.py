@@ -371,11 +371,6 @@ class Ui_base_args_ui(object):
 
         self.horizontalLayout_2.addWidget(self.low_ram_enable)
 
-        self.vae_reflection_enable = QCheckBox(self.base_model_box)        
-        self.vae_reflection_enable.setObjectName(u"vae_reflection_enable")        
-
-        self.horizontalLayout_2.addWidget(self.vae_reflection_enable)
-
         self.high_vram_enable = QCheckBox(self.base_model_box)
         self.high_vram_enable.setObjectName(u"high_vram_enable")
 
@@ -404,6 +399,17 @@ class Ui_base_args_ui(object):
 
         self.formLayout_3.setLayout(1, QFormLayout.FieldRole, self.horizontalLayout_4)
 
+        self.vae_conv2d_padding_mode_label = QLabel(self.base_model_box)
+        self.vae_conv2d_padding_mode_label.setObjectName(u"vae_conv2d_padding_mode_label")
+        self.formLayout_3.setWidget(5, QFormLayout.LabelRole, self.vae_conv2d_padding_mode_label)
+
+        self.vae_conv2d_padding_mode_selector = ComboBox(self.base_model_box)
+        self.vae_conv2d_padding_mode_selector.addItem("")
+        self.vae_conv2d_padding_mode_selector.addItem("")
+        self.vae_conv2d_padding_mode_selector.addItem("")
+        self.vae_conv2d_padding_mode_selector.addItem("")
+        self.vae_conv2d_padding_mode_selector.setObjectName(u"vae_conv2d_padding_mode_selector")
+        self.formLayout_3.setWidget(5, QFormLayout.FieldRole, self.vae_conv2d_padding_mode_selector)
 
         self.gridLayout_3.addWidget(self.base_model_box, 3, 1, 1, 2)
 
@@ -598,10 +604,6 @@ class Ui_base_args_ui(object):
         self.low_ram_enable.setToolTip(QCoreApplication.translate("base_args_ui", u"<html><head/><body><p>Enable this if it is crashing due to you running out of system RAM. Typically, this would only be used when interfacing with Google Colab</p></body></html>", None))
 #endif // QT_CONFIG(tooltip)
         self.low_ram_enable.setText(QCoreApplication.translate("base_args_ui", u"Low RAM", None))
-#if QT_CONFIG(tooltip)
-        self.vae_reflection_enable.setToolTip(QCoreApplication.translate("base_args_ui", u"<html><head/><body><p>Uses the reflect padding mode in the conv layers of the VAE</p></body></html>", None))
-#endif // QT_CONFIG(tooltip)
-        self.vae_reflection_enable.setText(QCoreApplication.translate("base_args_ui", u"VAE Reflection", None))
         self.high_vram_enable.setText(QCoreApplication.translate("base_args_ui", u"High VRAM", None))
 #if QT_CONFIG(tooltip)
         self.label_11.setToolTip(QCoreApplication.translate("base_args_ui", u"<html><head/><body><p>An external VAE. Typically used if the VAE in the base model is of poor quality</p></body></html>", None))
@@ -615,6 +617,16 @@ class Ui_base_args_ui(object):
         self.vae_selector.setToolTip(QCoreApplication.translate("base_args_ui", u"<html><head/><body><p>An external VAE. Typically used if the VAE in the base model is of poor quality</p></body></html>", None))
 #endif // QT_CONFIG(tooltip)
         self.vae_selector.setText("")
+
+        self.vae_conv2d_padding_mode_label.setText(QCoreApplication.translate("base_args_ui", u"VAE Conv2d Padding Mode", None))
+        self.vae_conv2d_padding_mode_selector.setItemText(0, QCoreApplication.translate("base_args_ui", u"zeros", None))
+        self.vae_conv2d_padding_mode_selector.setItemText(1, QCoreApplication.translate("base_args_ui", u"reflect", None))
+        self.vae_conv2d_padding_mode_selector.setItemText(2, QCoreApplication.translate("base_args_ui", u"replicate", None))
+        self.vae_conv2d_padding_mode_selector.setItemText(3, QCoreApplication.translate("base_args_ui", u"circular", None))
+#if QT_CONFIG(tooltip)
+        self.vae_conv2d_padding_mode_selector.setToolTip(QCoreApplication.translate("base_args_ui", u"<html><head/><body><p>Sets the padding mode for Conv2d layers in the VAE. Options: 'zeros', 'reflect', 'replicate', 'circular'. Default is 'zeros'.</p></body></html>", None))
+#endif // QT_CONFIG(tooltip)
+
 #if QT_CONFIG(tooltip)
         self.comment_enable.setToolTip(QCoreApplication.translate("base_args_ui", u"<html><head/><body><p>Comment is a place where you can provide a comment within the metadata of the model. Unfortunately you are fairly limited on what works within the metadata, as things such as quotes, newlines, and slashes are iffy at best, or don't work at all at worst.</p></body></html>", None))
 #endif // QT_CONFIG(tooltip)

@@ -152,21 +152,6 @@ class Ui_flux_ui(object):
 
         self.horizontalLayout_5.addWidget(self.split_mode_enable)
 
-        self.label_6 = QLabel(self.flux_training_box)
-        self.label_6.setObjectName(u"label_6")
-
-        self.horizontalLayout_5.addWidget(self.label_6)
-
-        self.timestep_sampling_selector = ComboBox(self.flux_training_box)
-        self.timestep_sampling_selector.addItem("")
-        self.timestep_sampling_selector.addItem("")
-        self.timestep_sampling_selector.addItem("")
-        self.timestep_sampling_selector.addItem("")
-        self.timestep_sampling_selector.addItem("")
-        self.timestep_sampling_selector.setObjectName(u"timestep_sampling_selector")
-
-        self.horizontalLayout_5.addWidget(self.timestep_sampling_selector)
-
         self.label_5 = QLabel(self.flux_training_box)
         self.label_5.setObjectName(u"label_5")
 
@@ -235,26 +220,38 @@ class Ui_flux_ui(object):
 
         self.horizontalLayout_13.addWidget(self.label_11)
 
-        self.sigmoid_scale_input = DoubleSpinBox(self.flux_training_box)
-        self.sigmoid_scale_input.setObjectName(u"sigmoid_scale_input")
-        self.sigmoid_scale_input.setDecimals(4)
-        self.sigmoid_scale_input.setSingleStep(0.010000000000000)
-        self.sigmoid_scale_input.setValue(1.000000000000000)
+        self.guidance_scale_input = DoubleSpinBox(self.flux_training_box)
+        self.guidance_scale_input.setObjectName(u"guidance_scale_input")
+        self.guidance_scale_input.setDecimals(4)
+        self.guidance_scale_input.setSingleStep(0.100000000000000)
+        self.guidance_scale_input.setValue(1.000000000000000)
 
-        self.horizontalLayout_13.addWidget(self.sigmoid_scale_input)
+        self.horizontalLayout_13.addWidget(self.guidance_scale_input)
 
-        self.label_7 = QLabel(self.flux_training_box)
-        self.label_7.setObjectName(u"label_7")
+        self.label_13 = QLabel(self.flux_training_box)
+        self.label_13.setObjectName(u"label_13")
 
-        self.horizontalLayout_13.addWidget(self.label_7)
+        self.horizontalLayout_13.addWidget(self.label_13)
 
-        self.discrete_flow_shift_input = DoubleSpinBox(self.flux_training_box)
-        self.discrete_flow_shift_input.setObjectName(u"discrete_flow_shift_input")
-        self.discrete_flow_shift_input.setDecimals(4)
-        self.discrete_flow_shift_input.setSingleStep(0.010000000000000)
-        self.discrete_flow_shift_input.setValue(1.150000000000000)
+        self.model_prediction_type_selector = ComboBox(self.flux_training_box)
+        self.model_prediction_type_selector.addItem("")
+        self.model_prediction_type_selector.addItem("")
+        self.model_prediction_type_selector.addItem("")
+        self.model_prediction_type_selector.setObjectName(u"model_prediction_type_selector")
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        sizePolicy2.setHorizontalStretch(0)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.model_prediction_type_selector.sizePolicy().hasHeightForWidth())
+        self.model_prediction_type_selector.setSizePolicy(sizePolicy2)
 
-        self.horizontalLayout_13.addWidget(self.discrete_flow_shift_input)
+        self.horizontalLayout_13.addWidget(self.model_prediction_type_selector)
+
+        self.split_qkv_enable = QCheckBox(self.flux_training_box)
+        self.split_qkv_enable.setObjectName(u"split_qkv_enable")
+        sizePolicy.setHeightForWidth(self.split_qkv_enable.sizePolicy().hasHeightForWidth())
+        self.split_qkv_enable.setSizePolicy(sizePolicy)
+
+        self.horizontalLayout_13.addWidget(self.split_qkv_enable)
 
 
         self.formLayout_3.setLayout(6, QFormLayout.SpanningRole, self.horizontalLayout_13)
@@ -325,12 +322,6 @@ class Ui_flux_ui(object):
 #endif // QT_CONFIG(tooltip)
         self.label_12.setText(QCoreApplication.translate("flux_ui", u"Guidance Scale", None))
         self.split_mode_enable.setText(QCoreApplication.translate("flux_ui", u"Split Mode", None))
-        self.label_6.setText(QCoreApplication.translate("flux_ui", u"Timestep Sampling", None))
-        self.timestep_sampling_selector.setItemText(0, QCoreApplication.translate("flux_ui", u"Sigmoid", None))
-        self.timestep_sampling_selector.setItemText(1, QCoreApplication.translate("flux_ui", u"Sigma", None))
-        self.timestep_sampling_selector.setItemText(2, QCoreApplication.translate("flux_ui", u"Uniform", None))
-        self.timestep_sampling_selector.setItemText(3, QCoreApplication.translate("flux_ui", u"Shift", None))
-        self.timestep_sampling_selector.setItemText(4, QCoreApplication.translate("flux_ui", u"Flux Shift", None))
 
         self.label_5.setText(QCoreApplication.translate("flux_ui", u"Weighting Scheme", None))
         self.weighting_scheme_selector.setItemText(0, QCoreApplication.translate("flux_ui", u"None", None))
@@ -342,8 +333,7 @@ class Ui_flux_ui(object):
         self.label_8.setText(QCoreApplication.translate("flux_ui", u"Logit mean", None))
         self.label_9.setText(QCoreApplication.translate("flux_ui", u"Logit std", None))
         self.label_10.setText(QCoreApplication.translate("flux_ui", u"Mode Scale", None))
-        self.label_11.setText(QCoreApplication.translate("flux_ui", u"Sigmoid Scale", None))
-        self.label_7.setText(QCoreApplication.translate("flux_ui", u"Discrete Flow Shift", None))
+        self.label_11.setText(QCoreApplication.translate("flux_ui", u"Guidance Scale", None))
         self.label_13.setText(QCoreApplication.translate("flux_ui", u"Model Pred Type", None))
         self.model_prediction_type_selector.setItemText(0, QCoreApplication.translate("flux_ui", u"Raw", None))
         self.model_prediction_type_selector.setItemText(1, QCoreApplication.translate("flux_ui", u"Sigma Scaled", None))
